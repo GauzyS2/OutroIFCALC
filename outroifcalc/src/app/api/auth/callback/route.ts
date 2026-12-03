@@ -1,10 +1,10 @@
+import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
-import { setSuapToken } from "@/lib/session";
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
   const code = searchParams.get("code");
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://outroifcalc.vercel.app";
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://outrooifcalc.vercel.app";
 
   if (!code) {
     return NextResponse.redirect(`${siteUrl}/?erro=suap_negado`);
@@ -29,7 +29,18 @@ export async function GET(req: NextRequest) {
   }
 
   const data = await tokenRes.json();
-  setSuapToken(data.access_token);
+  const token = String(data.access_token || "");
+  const secret = process.env.SESSION_SECRET || "chave-padrao-trocar-na-vercel-12345";
+  const sig = crypto.createHmac("sha256", secret).update(token).digest("hex");
 
-  return NextResponse.redirect(`${siteUrl}/?aba=boletim`);
+  const response = NextResponse.redirect(`${siteUrl}/?aba=boletim`);
+  response.cookies.set("outroifcalc_session", `${token}.${sig}`, {
+    httpOnly: true,
+    secure: true,
+    sameSite: "lax",
+    path: "/",
+    maxAge: 60 * 60 * 6,
+  });
+
+  return response;
 }
