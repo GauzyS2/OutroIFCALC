@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
-import { clearSuapToken, setSuapToken } from "@/lib/session";
+import { setSuapToken } from "@/lib/session";
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
   const action = searchParams.get("action");
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://outroifcalc.vercel.app";
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://outrooifcalc.vercel.app";
   const redirectUri = `${siteUrl}/api/auth/callback`;
 
   if (action === "login") {
@@ -17,8 +17,9 @@ export async function GET(req: NextRequest) {
   }
 
   if (action === "logout") {
-    clearSuapToken();
-    return NextResponse.redirect(siteUrl);
+    const response = NextResponse.redirect(siteUrl);
+    response.cookies.delete("outroifcalc_session");
+    return response;
   }
 
   return NextResponse.json({ error: "Ação inválida" }, { status: 400 });
@@ -26,7 +27,7 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   const { code } = await req.json();
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://outroifcalc.vercel.app";
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://outrooifcalc.vercel.app";
   const redirectUri = `${siteUrl}/api/auth/callback`;
 
   const body = new URLSearchParams({
