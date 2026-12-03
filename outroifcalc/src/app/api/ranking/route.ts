@@ -9,7 +9,7 @@ export async function GET() {
   const res = await fetch(
     `${sbUrl}/rest/v1/ranking_ira?select=nome,foto_url,campus,curso,ira,atualizado_em&order=ira.desc&limit=500`,
     {
-      headers: { apikey: sbKey },
+      headers: { apikey: sbKey, Authorization: `Bearer ${sbKey}` },
       cache: "no-store",
     }
   );
