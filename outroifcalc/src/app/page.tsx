@@ -526,7 +526,9 @@ export default function HomePage() {
                             )}
                             <span className="flex items-center gap-1 font-semibold text-white">
                               {aluno.nome}
-                              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" title="Validado via SUAP" />
+                              <span title="Validado via SUAP">
+                                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
+                              </span>
                             </span>
                           </div>
                         </td>
