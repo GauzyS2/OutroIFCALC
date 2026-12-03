@@ -70,12 +70,11 @@ export async function GET(req: NextRequest) {
     if (bolRes.ok) boletim = await bolRes.json();
   }
 
-  // Verifica se o aluno já está no Ranking e atualiza o IRA automaticamente
   const sbUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
   const sbKey = process.env.SUPABASE_SERVICE_ROLE_KEY!;
   const checkRes = await fetch(
     `${sbUrl}/rest/v1/ranking_ira?matricula=eq.${encodeURIComponent(profile.matricula)}&select=matricula`,
-    { headers: { apikey: sbKey }, cache: "no-store" }
+    { headers: { apikey: sbKey, Authorization: `Bearer ${sbKey}` }, cache: "no-store" }
   );
   const existing = checkRes.ok ? await checkRes.json() : [];
   const noRanking = Array.isArray(existing) && existing.length > 0;
@@ -85,6 +84,7 @@ export async function GET(req: NextRequest) {
       method: "PATCH",
       headers: {
         apikey: sbKey,
+        Authorization: `Bearer ${sbKey}`,
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
@@ -128,6 +128,7 @@ export async function POST(req: NextRequest) {
       method: "POST",
       headers: {
         apikey: sbKey,
+        Authorization: `Bearer ${sbKey}`,
         "Content-Type": "application/json",
         Prefer: "resolution=merge-duplicates",
       },
@@ -147,7 +148,7 @@ export async function POST(req: NextRequest) {
       `${sbUrl}/rest/v1/ranking_ira?matricula=eq.${encodeURIComponent(profile.matricula)}`,
       {
         method: "DELETE",
-        headers: { apikey: sbKey },
+        headers: { apikey: sbKey, Authorization: `Bearer ${sbKey}` },
       }
     );
     return NextResponse.json({ ok: true, noRanking: false });
